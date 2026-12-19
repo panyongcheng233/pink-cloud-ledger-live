@@ -1,0 +1,1 @@
+{"engines":{"node":">=20"},"name":"pink-cloud-ledger-live","private":true,"scripts":{"check":"node --check server.js && node --check public/app.js","start":"node server.js"},"type":"module","version":"0.1.0"}
