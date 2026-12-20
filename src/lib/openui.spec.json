@@ -1,0 +1,349 @@
+{
+  "root": "Cockpit",
+  "components": {
+    "Cockpit": {
+      "signature": "Cockpit(title: string, subtitle: string, children: (MetricCard | ProgressBar | OpportunityCard | ForecastBars | Note | SectionTitle)[])",
+      "description": "Root of the generated interface: title, subtitle, then the generated children (metrics, progress, opportunities, forecast, notes)."
+    },
+    "MetricCard": {
+      "signature": "MetricCard(label: string, value: string, hint: string)",
+      "description": "One ledger metric: short label, big value, small hint."
+    },
+    "ProgressBar": {
+      "signature": "ProgressBar(label: string, percent: number, detail: string)",
+      "description": "Progress toward a money goal. percent is 0-100, detail explains the remaining gap and days estimate."
+    },
+    "OpportunityCard": {
+      "signature": "OpportunityCard(id: string, title: string, source: string, callPrice: string, estDaily: number, note: string, action?: ActionExpression)",
+      "description": "A Monid-sourced opportunity. callPrice must show the Monid call price (e.g. \"$0.00\"). estDaily is a scenario estimate in USD/day, not a promise. Always give it action @SelectOpportunity(id, estDaily)."
+    },
+    "ForecastBars": {
+      "signature": "ForecastBars(title: string, labels: string[], values: number[])",
+      "description": "Simple bar chart of projected cumulative net (USD) at labelled horizons. values and labels must have the same length."
+    },
+    "Note": {
+      "signature": "Note(text: string)",
+      "description": "A short honest note, e.g. data source or no-income-promised disclaimer."
+    },
+    "SectionTitle": {
+      "signature": "SectionTitle(text: string)",
+      "description": "Full-width section heading inside the cockpit."
+    }
+  },
+  "componentGroups": [
+    {
+      "name": "Cockpit",
+      "components": [
+        "Cockpit",
+        "MetricCard",
+        "ProgressBar",
+        "OpportunityCard",
+        "ForecastBars",
+        "Note",
+        "SectionTitle"
+      ],
+      "notes": [
+        "- root must be Cockpit(title, subtitle, [children...]); define every child as its own statement so it streams progressively.",
+        "- Include: 4 MetricCards (net, $/hour, days to $50, days to $1,000), 2 ProgressBars ($50 and $1,000 goals), a SectionTitle, one OpportunityCard per opportunity, one ForecastBars, and one honest Note.",
+        "- Every OpportunityCard MUST carry action @SelectOpportunity(id, estDaily) with the exact id and estDaily from the data.",
+        "- Use the exact numbers given in the data. Never invent income; estDaily is a scenario estimate, not a promise."
+      ]
+    }
+  ],
+  "actions": {
+    "SelectOpportunity": {
+      "signature": "SelectOpportunity(id: string, estDaily: number)",
+      "description": "Select an opportunity card: recompute days-to-goal using its estimated daily net and regenerate the cockpit."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Cockpit": {
+        "$ref": "#/$defs/Cockpit"
+      },
+      "MetricCard": {
+        "$ref": "#/$defs/MetricCard"
+      },
+      "ProgressBar": {
+        "$ref": "#/$defs/ProgressBar"
+      },
+      "OpportunityCard": {
+        "$ref": "#/$defs/OpportunityCard"
+      },
+      "ForecastBars": {
+        "$ref": "#/$defs/ForecastBars"
+      },
+      "Note": {
+        "$ref": "#/$defs/Note"
+      },
+      "SectionTitle": {
+        "$ref": "#/$defs/SectionTitle"
+      }
+    },
+    "required": [
+      "Cockpit",
+      "MetricCard",
+      "ProgressBar",
+      "OpportunityCard",
+      "ForecastBars",
+      "Note",
+      "SectionTitle"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Cockpit": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MetricCard"
+                },
+                {
+                  "$ref": "#/$defs/ProgressBar"
+                },
+                {
+                  "$ref": "#/$defs/OpportunityCard"
+                },
+                {
+                  "$ref": "#/$defs/ForecastBars"
+                },
+                {
+                  "$ref": "#/$defs/Note"
+                },
+                {
+                  "$ref": "#/$defs/SectionTitle"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "subtitle",
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Root of the generated interface: title, subtitle, then the generated children (metrics, progress, opportunities, forecast, notes)."
+      },
+      "MetricCard": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "hint"
+        ],
+        "additionalProperties": false,
+        "description": "One ledger metric: short label, big value, small hint."
+      },
+      "ProgressBar": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "percent": {
+            "type": "number"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "percent",
+          "detail"
+        ],
+        "additionalProperties": false,
+        "description": "Progress toward a money goal. percent is 0-100, detail explains the remaining gap and days estimate."
+      },
+      "OpportunityCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "callPrice": {
+            "type": "string"
+          },
+          "estDaily": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "source",
+          "callPrice",
+          "estDaily",
+          "note"
+        ],
+        "additionalProperties": false,
+        "description": "A Monid-sourced opportunity. callPrice must show the Monid call price (e.g. \"$0.00\"). estDaily is a scenario estimate in USD/day, not a promise. Always give it action @SelectOpportunity(id, estDaily)."
+      },
+      "ActionExpression": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "open_url"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "continue_conversation"
+              },
+              "context": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ForecastBars": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "labels",
+          "values"
+        ],
+        "additionalProperties": false,
+        "description": "Simple bar chart of projected cumulative net (USD) at labelled horizons. values and labels must have the same length."
+      },
+      "Note": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "A short honest note, e.g. data source or no-income-promised disclaimer."
+      },
+      "SectionTitle": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "Full-width section heading inside the cockpit."
+      }
+    },
+    "actions": {
+      "SelectOpportunity": {
+        "description": "Select an opportunity card: recompute days-to-goal using its estimated daily net and regenerate the cockpit.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "estDaily": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "estDaily"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}
